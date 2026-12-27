@@ -1,71 +1,65 @@
-# FootStats ⚽📊
+# FootStats
 
-FootStats is a comprehensive Sports Management System designed for football (soccer) enthusiasts, managers, and analysts. It provides a robust platform to track and manage data for players, teams, coaches, and leagues. 
+Live football scores, league tables, lineups, players and coaches from 26 competitions, including the Premier League, LALIGA, the Champions League, the Indian Super League and MLS. Everything on screen comes from live data. There is no database to fill and no API key to get.
 
-## Features 🚀
-- **User Authentication**: Secure signup and login system using JWT and `bcryptjs`.
-- **Player Database**: View and manage comprehensive details about football players, including their stats, age, nationality, and current teams.
-- **Team Management**: Access information about football teams, their founding years, stadiums, and associated leagues.
-- **Coach Profiles**: Track coaches, their team assignments, nationality, and years of experience.
-- **League Demographics**: Explore different football leagues, their origins, and associated teams.
-- **Modern UI**: An intuitive, responsive frontend built with HTML, CSS, and vanilla JavaScript.
+## Run it
 
-## Tech Stack 🛠️
-### Frontend
-- HTML5, CSS3
-- Vanilla JavaScript
+You need [Node.js](https://nodejs.org) 22.13 or newer.
 
-### Backend
-- **Node.js** & **Express.js**: For routing and handling application logic.
-- **MySQL**: Relational database to store stats and user identities.
-- **JWT (JSON Web Tokens)**: Secure stateless user authentication.
+```bash
+git clone https://github.com/AspectCR07/FootStats.git
+cd FootStats
+npm install
+npm start
+```
 
-## Getting Started 🏁
+Open http://localhost:3000.
 
-### Prerequisites
-- [Node.js](https://nodejs.org/en/) (v14 or above)
-- [MySQL](https://www.mysql.com/) installed and running on your local machine
+## What you can do
 
-### Installation
+- **Matches**: every match for any day, in your own time zone. Live scores refresh about every 15 seconds, with a notice when a goal goes in.
+- **Match pages**: timeline, 16 team stats, lineups drawn on the pitch, live commentary and previous meetings.
+- **Competitions**: tables, fixtures, top scorers and assists, a points-by-match chart, and earlier seasons.
+- **Teams**: fixtures and results in all competitions, squad stats, form and head coach.
+- **Players**: this season by competition, recent appearances and past teams.
+- **Coaches**: who is in charge, and for how long, in 16 leagues.
+- **Accounts**: follow teams to see their next matches on the home page.
+- Search, light and dark themes, and layouts for phones.
 
-1. **Clone the repository:**
-   ```bash
-   git clone https://github.com/AspectCR07/FootStats.git
-   cd FootStats
-   ```
+## Where the data comes from
 
-2. **Install dependencies:**
-   ```bash
-   npm install
-   ```
+| Source | Used for |
+| --- | --- |
+| ESPN public JSON feeds | Scores, tables, stats, lineups, squads, news |
+| [Wikidata](https://www.wikidata.org) | Head coaches, club founding years |
+| [TheSportsDB](https://www.thesportsdb.com) | Player photos, stadiums, club descriptions |
 
-3. **Database Setup:**
-   Create a new MySQL database using the provided SQL file:
-   ```bash
-   mysql -u root -p < setup_database.sql
-   ```
-   *(Ensure you update the database credentials in your `.env` file.)*
+ESPN's feeds are public but undocumented. They can change without notice and have no published terms for reuse, so check your position before running FootStats commercially. All ESPN access is in `src/espn.js` and `src/normalize.js`, so another provider can be swapped in there.
 
-4. **Environment Variables:**
-   Create a `.env` file in the root of the project with your MySQL connection details and JWT secret:
-   ```env
-   DB_HOST=localhost
-   DB_USER=root
-   DB_PASSWORD=your_mysql_password
-   DB_NAME=football
-   JWT_SECRET=your_super_secret_jwt_key
-   ```
+The server caches every response, shares one request between visitors, and keeps showing the last good data for up to six hours if a source goes down.
 
-5. **Start the server:**
-   ```bash
-   # Development mode with nodemon
-   npm run dev
+## Settings
 
-   # Production mode
-   npm start
-   ```
+All optional. Copy `.env.example` to `.env` to change them.
 
-6. Open your browser and navigate to `http://localhost:3000` (or whatever port your server runs on) to access FootStats.
+| Name | Default | Meaning |
+| --- | --- | --- |
+| `PORT` | `3000` | Port to listen on |
+| `DB_FILE` | `./data/footstats.db` | Where accounts are stored |
+| `SPORTSDB_KEY` | `123` | TheSportsDB key (this is its free public one) |
+| `SECURE_COOKIES` | `0` | Set to `1` when serving over HTTPS |
 
-## License 📄
-This project is licensed under the MIT License.
+## Development
+
+```bash
+npm run dev   # restarts when a server file changes
+npm test
+```
+
+- `server.js` starts the app.
+- `src/` holds the API, data sources, cache and accounts. Accounts use Node's built-in SQLite, with scrypt-hashed passwords and HTTP-only session cookies.
+- `public/` holds the site: plain JavaScript modules and CSS, with no build step.
+
+## License
+
+[MIT](LICENSE). The Sofia Sans fonts are under the [SIL Open Font License](public/fonts/LICENSE).

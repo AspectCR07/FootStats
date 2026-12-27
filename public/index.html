@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FootStats</title>
+  <meta name="description" content="Live football scores, league tables, lineups, players and coaches from 26 competitions.">
+  <meta name="theme-color" content="#1b3fae">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/fonts/sofia-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/sofia-sans-extra-condensed-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/css/style.css">
+  <script src="/js/theme.js"></script>
+  <script type="module" src="/js/app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap bar">
+      <a class="logo" href="/">FootStats</a>
+      <nav aria-label="Main">
+        <a href="/">Matches</a>
+        <a href="/competitions">Competitions</a>
+        <a href="/teams">Teams</a>
+        <a href="/players">Players</a>
+        <a href="/coaches">Coaches</a>
+      </nav>
+      <div class="tools">
+        <form class="search" role="search" action="/search">
+          <label class="sr" for="q">Search teams, players and competitions</label>
+          <input id="q" name="q" type="search" placeholder="Search teams and players" autocomplete="off">
+          <div class="results" hidden></div>
+        </form>
+        <button class="icon-button" id="theme" type="button" aria-label="Switch between light and dark"></button>
+        <span id="account"></span>
+      </div>
+    </div>
+  </header>
+  <main id="main" class="wrap" tabindex="-1"><noscript>FootStats needs JavaScript to load live scores.</noscript></main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>Scores and stats come from ESPN, coaches from Wikidata, and photos and club history from TheSportsDB. FootStats is not affiliated with them or with any club or league.</p>
+    </div>
+  </footer>
+  <div id="toasts" role="status" aria-live="polite"></div>
+</body>
+</html>

@@ -21,7 +21,8 @@ Open http://localhost:3000.
 - **Match pages**: timeline, 16 team stats, lineups drawn on the pitch, live commentary and previous meetings.
 - **Competitions**: tables, fixtures, top scorers and assists, a points-by-match chart, and earlier seasons.
 - **Teams**: fixtures and results in all competitions, squad stats, form and head coach.
-- **Players**: this season by competition, recent appearances and past teams.
+- **Players**: this season by competition, recent appearances and full career.
+- **All-time greats**: Pelé, Maradona, Zidane, Marta and many more. Search finds other past players too, with clubs, appearances, goals and awards.
 - **Coaches**: who is in charge, and for how long, in 16 leagues.
 - **Accounts**: follow teams to see their next matches on the home page.
 - Search, light and dark themes, and layouts for phones.
@@ -31,7 +32,8 @@ Open http://localhost:3000.
 | Source | Used for |
 | --- | --- |
 | ESPN public JSON feeds | Scores, tables, stats, lineups, squads, news |
-| [Wikidata](https://www.wikidata.org) | Head coaches, club founding years |
+| [Wikidata](https://www.wikidata.org) | Head coaches, club founding years, player careers, past players |
+| [Wikipedia](https://en.wikipedia.org) | Short biographies of past players |
 | [TheSportsDB](https://www.thesportsdb.com) | Player photos, stadiums, club descriptions |
 
 ESPN's feeds are public but undocumented. They can change without notice and have no published terms for reuse, so check your position before running FootStats commercially. All ESPN access is in `src/espn.js` and `src/normalize.js`, so another provider can be swapped in there.

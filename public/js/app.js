@@ -5,16 +5,17 @@ import * as match from './views/match.js';
 import * as competition from './views/competition.js';
 import * as team from './views/team.js';
 import * as player from './views/player.js';
-import { competitionsPage, teamsPage, playersPage, coachesPage, searchPage, results, found } from './views/lists.js';
+import { legend, legendsPage } from './views/legends.js';
+import { competitionsPage, teamsPage, playersPage, coachesPage, searchPage, searchNote, results, found } from './views/lists.js';
 import { signin, signup, account } from './views/account.js';
 
 const ROUTES = [
   [/^\/$/, matches], [/^\/match\/(?<id>\d+)$/, match], [/^\/competitions$/, competitionsPage],
   [/^\/competition\/(?<slug>[\w.]+)$/, competition], [/^\/teams$/, teamsPage], [/^\/team\/(?<id>\d+)$/, team],
-  [/^\/players$/, playersPage], [/^\/player\/(?<id>\d+)$/, player], [/^\/coaches$/, coachesPage],
+  [/^\/players$/, playersPage], [/^\/player\/(?<id>\d+)$/, player], [/^\/legends$/, legendsPage], [/^\/legend\/(?<id>Q\d+)$/, legend], [/^\/coaches$/, coachesPage],
   [/^\/search$/, searchPage], [/^\/signin$/, signin], [/^\/signup$/, signup], [/^\/account$/, account],
 ];
-const SECTION = { competition: '/competitions', team: '/teams', player: '/players', match: '/', '': '/' };
+const SECTION = { competition: '/competitions', team: '/teams', player: '/players', legend: '/players', legends: '/players', match: '/', '': '/' };
 
 const main = document.querySelector('#main');
 let visit = 0, timer = 0, shown = '', stale = null;
@@ -181,13 +182,15 @@ input.addEventListener('input', () => {
   clearTimeout(typing);
   const q = input.value.trim();
   if (q.length < 2) return closeResults();
-  typing = setTimeout(async () => {
+  const look = async () => {
     const r = await optional(get(`/search?q=${encodeURIComponent(q)}`, 300e3));
     if (!r || input.value.trim() !== q || document.activeElement !== input) return;
-    box.innerHTML = found(r) ? results(r) : html`<p>Nothing found for “${q}”.</p>`;
+    box.innerHTML = found(r) || r.pastPending || r.pastFailed ? html`${results(r, q)}${searchNote(r)}` : html`<p>Nothing found for “${q}”.</p>`;
     box.hidden = false;
     themeLogos();
-  }, 250);
+    if (r.pastPending) typing = setTimeout(look, 1000);
+  };
+  typing = setTimeout(look, 250);
 });
 form.addEventListener('submit', (e) => { e.preventDefault(); closeResults(); input.blur(); go(`/search?q=${encodeURIComponent(input.value.trim())}`); });
 form.addEventListener('keydown', (e) => {

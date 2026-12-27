@@ -1,7 +1,7 @@
 // Current head coaches from Wikidata. ESPN's own coach field is years out of
 // date (it still has Arsène Wenger at Arsenal), so it is not used.
 import { cache, HOUR } from './cache.js';
-import { getJson } from './http.js';
+import { getJson, wikidata } from './http.js';
 import { standings } from './espn.js';
 
 const DROP = /^(fc|afc|cf|ac|as|sc|ssc|rc|rcd|cd|ca|sv|sk|fk|if|bk|cp|sl|ud|ss|us|sd|tsg|vfb|vfl|fsv|ogc|club|de|del|la|the|and|calcio|futbol|football|sad|spor|kulubu|\d+|f|c|a|s)$/;
@@ -82,8 +82,8 @@ export function parseCoaches(bindings) {
 export const coaches = (competition) => cache.get(`coaches:${competition.slug}`, 6 * HOUR, async () => {
   const body = new URLSearchParams({ query: query(competition.wikidata) });
   const [data, table] = await Promise.all([
-    getJson('https://query.wikidata.org/sparql', {
-      method: 'POST', body, timeout: 40_000, headers: { accept: 'application/sparql-results+json' } }),
+    wikidata(() => getJson('https://query.wikidata.org/sparql', {
+      method: 'POST', body, timeout: 40_000, headers: { accept: 'application/sparql-results+json' } })),
     standings(competition.slug),
   ]);
   const teams = table.groups.flatMap((g) => g.rows.map((r) => r.team));

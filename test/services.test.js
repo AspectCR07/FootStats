@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createCache } from '../src/cache.js';
 import { easternDays, scoresTtl } from '../src/espn.js';
+import { politely } from '../src/http.js';
 import { pair, parseCoaches, similarity } from '../src/coaches.js';
 
 test('cache shares one load between callers and serves stale data when a refresh fails', async () => {
@@ -53,4 +54,18 @@ test('coach records prefer the preferred entry, then the latest, and skip vacanc
   const r = parseCoaches([b('A', 'Old', '2020-07-01'), b('A', 'New', '2025-01-01'), b('B', 'Pref', '2024-02-03', 'PreferredRank'),
     b('B', 'Later', '2026-02-03'), b('C', 'position not filled', '2026-01-02')]);
   assert.deepEqual(r.map((c) => [c.coach.name, c.coach.since]), [['New', '2025'], ['Pref', '2024-02-03']]);
+});
+
+test('polite requests are limited, retried once, and never retried when missing', async () => {
+  const run = politely(2, 1);
+  let now = 0, most = 0;
+  const job = async () => { most = Math.max(most, ++now); await new Promise((r) => setTimeout(r, 5)); now--; return 'ok'; };
+  assert.equal((await Promise.all(Array.from({ length: 7 }, () => run(job)))).length, 7);
+  assert.equal(most, 2);
+  let tries = 0;
+  assert.equal(await run(async () => { if (++tries < 2) throw new Error('busy'); return 'done'; }), 'done');
+  tries = 0;
+  await assert.rejects(run(async () => { tries++; throw Object.assign(new Error('none'), { status: 404 }); }));
+  assert.equal(tries, 1);
+  assert.equal(await run(job), 'ok');
 });

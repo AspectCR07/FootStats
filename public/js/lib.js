@@ -17,7 +17,7 @@ export async function get(path, ttl = 0) {
   const hit = store.get(path);
   if (hit && Date.now() < hit.until) return hit.data;
   const data = await request('GET', path);
-  if (ttl) store.set(path, { data, until: Date.now() + ttl });
+  if (ttl && !data?.pastPending && !data?.pastFailed) store.set(path, { data, until: Date.now() + ttl });
   return data;
 }
 export async function request(method, path, body) {

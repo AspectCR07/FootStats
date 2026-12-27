@@ -2,7 +2,8 @@ import { fileURLToPath } from 'node:url';
 import express from 'express';
 import * as espn from './espn.js';
 import { coaches } from './coaches.js';
-import { club, playerPhoto } from './sportsdb.js';
+import { careerOf, greats, legend, searchPast } from './legends.js';
+import { club, legendPhoto, playerPhoto } from './sportsdb.js';
 import { COMPETITIONS, competitionBySlug } from './competitions.js';
 import { authRoutes } from './auth.js';
 import { HttpError } from './http.js';
@@ -23,6 +24,15 @@ const CSP = [
   "default-src 'self'", "img-src 'self' https: data:", "style-src 'self' 'unsafe-inline'",
   "object-src 'none'", "base-uri 'self'", "form-action 'self'", "frame-ancestors 'none'",
 ].join('; ');
+
+async function search(q) {
+  // Past players are slower to look up the first time. Do not hold the rest
+  // back for long: say they are pending, and the page asks again shortly.
+  const slow = new Promise((done) => { setTimeout(done, 1500, null).unref(); });
+  const [now, past] = await Promise.allSettled([espn.search(q), Promise.race([searchPast(q), slow])]);
+  if (now.status === 'rejected' && past.status === 'rejected') throw now.reason;
+  return { competitions: [], teams: [], players: [], ...now.value, past: past.value || [], pastPending: past.value === null, pastFailed: past.status === 'rejected' };
+}
 
 export function createApp({ db }) {
   const app = express();
@@ -86,9 +96,16 @@ export function createApp({ db }) {
   });
   api.get('/players/:id', async (req, res) => res.json(await espn.player(id(req))));
   api.get('/players/:id/photo', async (req, res) => res.json(await playerPhoto(await espn.player(id(req))) || { photo: null }));
+  api.get('/players/:id/career', async (req, res) => res.json({ career: await careerOf(await espn.player(id(req))) }));
+  api.get('/legends', async (req, res) => res.json(await greats()));
+  api.get('/legends/:qid', async (req, res) => {
+    if (!/^Q\d{1,10}$/.test(req.params.qid)) throw new HttpError(404, 'Player not found.');
+    const person = await legend(req.params.qid);
+    res.json({ ...person, ...(await legendPhoto(person) || { cutout: false }) });
+  });
   api.get('/search', async (req, res) => {
     const q = String(req.query.q || '').trim().slice(0, 60);
-    res.json(q.length < 2 ? { competitions: [], teams: [], players: [] } : await espn.search(q));
+    res.json(q.length < 2 ? { competitions: [], teams: [], players: [], past: [] } : await search(q));
   });
 
   api.use(authRoutes({ db, teamSummary: espn.teamSummary }));

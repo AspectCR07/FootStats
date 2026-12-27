@@ -16,6 +16,13 @@ export const playerPhoto = (player) => quiet(`photo:${player.id}`, async () => {
   return hit ? { photo: hit.strCutout || hit.strThumb || null, cutout: Boolean(hit.strCutout) } : null;
 });
 
+/** For past players, whose listed team is no guide: match the exact birthday. */
+export const legendPhoto = (person) => quiet(`photo:${person.id}`, async () => {
+  const found = (await getJson(url(`searchplayers.php?p=${encodeURIComponent(person.name)}`))).player || [];
+  const hit = found.find((p) => p.strSport === 'Soccer' && person.born && p.dateBorn === person.born);
+  return hit?.strCutout ? { photo: hit.strCutout, cutout: true } : null;
+});
+
 export const club = (team) => quiet(`club:${team.id}`, async () => {
   const found = (await getJson(url(`searchteams.php?t=${encodeURIComponent(team.name)}`))).teams || [];
   const hit = found.find((t) => t.idESPN === team.id);
